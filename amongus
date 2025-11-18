@@ -1,0 +1,157 @@
+<!-- HTML COMPLETO EDITADO CON IMÁGENES REALES -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Circle of Life & Living Things — Interactive</title>
+  <style>
+    /* Mantengo tus estilos originales */
+    :root{
+      --bg:#081426;
+      --card:#0e2540;
+      --accent1:#00d1ff;
+      --accent2:#ffd166;
+      --glass: rgba(255,255,255,0.04);
+      --text:#eaf6ff;
+      --muted:#9fb7d6;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg) 0%, #031024 100%);color:var(--text)}
+    .canvas{max-width:1100px;margin:24px auto;padding:24px;}
+    .presentation{display:grid;grid-template-columns:1fr;gap:18px}
+    .slide{background:linear-gradient(135deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));border-radius:14px;padding:28px;box-shadow:0 8px 24px rgba(2,6,23,0.6);min-height:360px;position:relative;overflow:hidden}
+    .header{display:flex;align-items:center;justify-content:space-between}
+    h1{font-size:28px;margin:0;color:var(--accent1)}
+    h2{font-size:20px;margin:6px 0;color:var(--accent2)}
+    p{color:var(--muted);line-height:1.45}
+    .previews{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+    .preview{background:var(--card);border-radius:10px;padding:12px;min-height:140px;display:flex;flex-direction:column;gap:8px}
+    .preview .thumb{flex:1;border-radius:8px;background:linear-gradient(90deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;color:#00121a;font-weight:700}
+    .controls{display:flex;gap:10px;margin-top:12px}
+    button{background:linear-gradient(90deg,var(--accent1),var(--accent2));border:none;padding:10px 14px;border-radius:10px;color:#00121a;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.35)}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text);}
+    .live{display:flex;gap:22px;align-items:flex-start;margin-top:12px}
+    .slide-large{flex:2;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.04));border-radius:14px;padding:20px;min-height:420px}
+    .sidebar{flex:1;min-width:260px}
+    .media-row{display:flex;gap:10px;margin-top:12px}
+    .media-row img{width:100%;max-height:120px;object-fit:cover;border-radius:8px;background:var(--glass)}
+    .quiz{margin-top:12px;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px}
+    .options{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .option{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);cursor:pointer}
+    .option.correct{outline:3px solid rgba(0,210,255,0.14)}
+    .option.wrong{opacity:0.6}
+    footer.note{font-size:13px;color:var(--muted);margin-top:16px}
+    @media (max-width:900px){.previews{grid-template-columns:repeat(2,1fr)}.live{flex-direction:column}.sidebar{order:2}}
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="presentation">
+
+      <div class="slide">
+        <div class="header"><h1>The Circle of Life & Living Things</h1><div class="controls"><button id="startBtn">Start</button><button class="ghost" id="topicsBtn">Topics</button></div></div>
+        <p>Interactive presentation with real chicken & egg images added.</p>
+      </div>
+
+      <div class="live">
+        <div class="slide-large" id="liveSlide">
+          <h2 id="slideTitle">What Is a Life Cycle?</h2>
+          <p id="slideText">A life cycle is the series of stages a living thing goes through as it grows and changes.</p>
+
+          <div class="media-row" id="mediaRow">
+  <!-- Imagen por defecto, cambiada según el slide -->
+  <img id="img1" src="https://images.pexels.com/photos/45851/chicken-hen-feathers-beak-45851.jpeg" alt="Imagen 1" />
+  <img id="img2" src="https://images.pexels.com/photos/162712/egg-brown-eggs-protein-162712.jpeg" alt="Imagen 2" />
+</div>
+
+          <div class="controls" style="margin-top:18px;">
+            <button onclick="go(-1)">Previous</button>
+            <button onclick="go(1)">Next</button>
+            <button onclick="openQuiz()">Quiz</button>
+          </div>
+
+          <div class="quiz" id="miniQuiz" style="display:none;">
+            <strong>Quick question:</strong>
+            <div class="options">
+              <div class="option" data-correct="true">A seed is living</div>
+              <div class="option">A seed is non-living</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="sidebar">
+          <div class="slide" style="padding:16px;min-height:200px;">
+            <h3>Slides</h3>
+            <ol id="slideList">
+              <li>Title</li>
+              <li>What is a Life Cycle?</li>
+              <li>Animal Life Cycle - Chicken</li>
+              <li>Plant Life Cycle</li>
+              <li>Living vs Non-Living</li>
+              <li>Examples</li>
+              <li>How Living Things Grow</li>
+              <li>Final Quiz</li>
+              <li>End</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <footer class="note">Tip: Replace images anytime with your own hosted files.</footer>
+  </div>
+
+  <script>
+    const slides=[{title:'Cycle',text:'Start'},{title:'Life',text:'Stage'},{title:'Chicken',text:'Egg > Chick > Adult'},];
+    let index=1;
+    const titleEl=document.getElementById('slideTitle');
+    const textEl=document.getElementById('slideText');
+
+    function render(i){const s=slides[i];titleEl.textContent=s.title;textEl.textContent=s.text;}
+    function go(dir){index+=dir;if(index<0)index=0;if(index>slides.length-1)index=slides.length-1;render(index);
+
+// Nuevas imágenes según cada slide
+function updateImages(i) {
+  const img1 = document.getElementById("img1");
+  const img2 = document.getElementById("img2");
+
+  // Slide 1: ciclo de vida general
+  if (i === 1) {
+    img1.src = "https://images.pexels.com/photos/255379/pexels-photo-255379.jpeg"; // planta general
+    img2.src = "https://images.pexels.com/photos/803963/pexels-photo-803963.jpeg"; // semilla
+  }
+
+  // Slide 2: ciclo de vida del pollo
+  else if (i === 2) {
+    img1.src = "https://images.pexels.com/photos/45851/chicken-hen-feathers-beak-45851.jpeg"; // pollo adulto
+    img2.src = "https://images.pexels.com/photos/162712/egg-brown-eggs-protein-162712.jpeg"; // huevo
+  }
+
+  // Slide 3: ciclo de vida de plantas
+  else if (i === 3) {
+    img1.src = "https://images.pexels.com/photos/100006/pexels-photo-100006.jpeg"; // plántula
+    img2.src = "https://images.pexels.com/photos/1002703/pexels-photo-1002703.jpeg"; // árbol
+  }
+
+  // Slide 4: living vs non living
+  else if (i === 4) {
+    img1.src = "https://images.pexels.com/photos/45911/pexels-photo-45911.jpeg"; // vaca
+    img2.src = "https://images.pexels.com/photos/531321/pexels-photo-531321.jpeg"; // roca
+  }
+
+  // Slide 5: ejemplos
+  else if (i === 5) {
+    img1.src = "https://images.pexels.com/photos/1108099/pexels-photo-1108099.jpeg"; // girasol
+    img2.src = "https://images.pexels.com/photos/68866/pexels-photo-68866.jpeg"; // lápiz
+  }
+}
+}
+    function openQuiz(){document.getElementById('miniQuiz').style.display='block';}
+
+    document.querySelectorAll('.option').forEach(opt=>{opt.addEventListener('click',()=>{const correct=opt.getAttribute('data-correct')==='true';if(correct){opt.classList.add('correct');alert('Correct!')}else{opt.classList.add('wrong');alert('Try again');}});});
+
+    render(index);
+  </script>
+</body>
+</html>
